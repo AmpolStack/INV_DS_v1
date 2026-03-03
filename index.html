@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de gestión de inventario para repuestos de vehículos — AutoRepuestos Perú">
+  <title>AutoRepuestos PRO — Sistema de Inventario</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">AR</div>
+      <div>
+        <div class="header-title">AutoRepuestos PRO</div>
+        <div class="header-subtitle">Sistema de Gestión de Inventario</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="header-notif" data-tooltip="Notificaciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="badge">3</span>
+      </button>
+      <button class="btn btn-secondary btn-sm" style="color:var(--white);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)" onclick="showToast('warning','Búsqueda global','Función disponible próximamente.')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Buscar
+      </button>
+      <div class="header-user">
+        <div class="header-avatar">JR</div>
+        <div class="header-user-info">
+          <div class="header-user-name">Juan Ramírez</div>
+          <div class="header-user-role">Administrador</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">Principal</div>
+        <div class="sidebar-item active" data-section="dashboard" onclick="navigateTo('dashboard')" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </div>
+
+        <div class="sidebar-section">Inventario</div>
+        <div class="sidebar-item" data-section="products" onclick="navigateTo('products')" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Productos
+        </div>
+        <div class="sidebar-item" data-section="suppliers" onclick="navigateTo('suppliers')" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+          Proveedores
+        </div>
+
+        <div class="sidebar-section">Compras</div>
+        <div class="sidebar-item" data-section="requests" onclick="navigateTo('requests')" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17H7A5 5 0 017 7h2m6 0h2a5 5 0 010 10h-2m-8-5h8"/><circle cx="12" cy="12" r="3"/></svg>
+          Solicitudes
+          <span class="item-badge" id="badge-pending">3</span>
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('new-request')" data-section="new-request" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nueva Solicitud
+        </div>
+
+        <div class="sidebar-section">Sistema</div>
+        <div class="sidebar-item" onclick="showToast('warning','Reportes','Módulo en desarrollo.')" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Reportes
+        </div>
+        <div class="sidebar-item" onclick="showToast('warning','Configuración','Módulo en desarrollo.')" data-tooltip="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Configuración
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main class="main">
+
+      <!-- ─────── DASHBOARD ─────── -->
+      <section id="section-dashboard" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1>Dashboard</h1>
+            <div class="breadcrumb"><span>Inicio</span><span>›</span><span>Dashboard</span></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:12px;color:var(--gray-400)">Última actualización: hoy 15:42</span>
+            <button class="btn btn-secondary btn-sm" onclick="renderDashboard();showToast('success','Datos actualizados','')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+              Actualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card blue">
+            <div class="kpi-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Productos Activos</div>
+              <div class="kpi-value" id="kpi-total-products">—</div>
+              <span class="kpi-change up">↑ +2 este mes</span>
+            </div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-icon red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Productos Stock Bajo</div>
+              <div class="kpi-value" id="kpi-low-stock">—</div>
+              <span class="kpi-change down">↑ +1 esta semana</span>
+            </div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17H7A5 5 0 017 7h2m6 0h2a5 5 0 010 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Solicitudes Pendientes</div>
+              <div class="kpi-value" id="kpi-pending-requests">—</div>
+              <span class="kpi-change down">↑ +2 hoy</span>
+            </div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Valor de Inventario</div>
+              <div class="kpi-value" style="font-size:20px" id="kpi-inventory-value">—</div>
+              <span class="kpi-change up">↑ +5.2% vs mes ant.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts + Requests row -->
+        <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:20px">
+          <!-- Bar chart -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Productos con Stock Crítico</div>
+              <button class="btn btn-secondary btn-sm" onclick="navigateTo('products')">Ver todos</button>
+            </div>
+            <div style="position:relative">
+              <div style="display:flex;align-items:flex-end;gap:10px;height:220px;padding:0 8px;position:relative">
+                <!-- Grid lines -->
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none">
+                  <div style="border-top:1px dashed var(--gray-200);padding-left:4px"><span style="font-size:10px;color:var(--gray-400)"></span></div>
+                  <div style="border-top:1px dashed var(--gray-200);padding-left:4px"><span style="font-size:10px;color:var(--gray-400)"></span></div>
+                  <div style="border-top:1px dashed var(--gray-200);padding-left:4px"><span style="font-size:10px;color:var(--gray-400)"></span></div>
+                  <div style="border-top:1px dashed var(--gray-200);"></div>
+                </div>
+                <div id="bar-chart-stock" class="bar-chart" style="flex:1;position:relative;z-index:1"></div>
+              </div>
+              <div style="display:flex;gap:16px;margin-top:12px;font-size:11px">
+                <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:var(--danger)"></div>Stock crítico</div>
+                <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:var(--warning)"></div>Stock bajo</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent requests -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Últimas Solicitudes</div>
+              <button class="btn btn-primary btn-sm" onclick="navigateTo('new-request')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Nueva
+              </button>
+            </div>
+            <div class="table-wrapper" style="box-shadow:none;border:none">
+              <table class="table">
+                <thead>
+                  <tr><th>N°</th><th>Fecha</th><th>Proveedor</th><th>Estado</th><th>Total</th></tr>
+                </thead>
+                <tbody id="dashboard-requests-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick alerts -->
+        <div style="margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+          <div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:16px;display:flex;gap:12px;align-items:flex-start">
+            <div style="width:36px;height:36px;background:rgba(239,68,68,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--danger);flex-shrink:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:13px;color:var(--danger)">Stock Agotado</div>
+              <div style="font-size:12px;color:var(--gray-600);margin-top:2px">Resorte de Suspensión — 2 unidades (mín. 6)</div>
+              <button class="btn btn-secondary btn-sm" style="margin-top:8px;font-size:11px" onclick="navigateTo('new-request')">Crear pedido</button>
+            </div>
+          </div>
+          <div style="background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.3);border-radius:8px;padding:16px;display:flex;gap:12px;align-items:flex-start">
+            <div style="width:36px;height:36px;background:rgba(251,191,36,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#B45309">Solicitudes por aprobar</div>
+              <div style="font-size:12px;color:var(--gray-600);margin-top:2px">3 solicitudes esperan aprobación</div>
+              <button class="btn btn-secondary btn-sm" style="margin-top:8px;font-size:11px" onclick="navigateTo('requests')">Revisar ahora</button>
+            </div>
+          </div>
+          <div style="background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:16px;display:flex;gap:12px;align-items:flex-start">
+            <div style="width:36px;height:36px;background:rgba(16,185,129,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--success);flex-shrink:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:13px;color:var(--success)">Pedido Recibido</div>
+              <div style="font-size:12px;color:var(--gray-600);margin-top:2px">SOL-2024-001 fue recibido hoy</div>
+              <button class="btn btn-secondary btn-sm" style="margin-top:8px;font-size:11px" onclick="navigateTo('requests')">Ver solicitud</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────── PRODUCTS LIST ─────── -->
+      <section id="section-products" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1>Productos</h1>
+            <div class="breadcrumb"><a onclick="navigateTo('dashboard')">Inicio</a><span>›</span><span>Productos</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="navigateTo('product-form',null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nuevo Producto
+          </button>
+        </div>
+
+        <div class="filters-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-products" placeholder="Buscar por nombre o SKU...">
+          </div>
+          <select class="filter-select" id="filter-category">
+            <option value="">Todas las categorías</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('search-products').value='';document.getElementById('filter-category').value='';renderProductTable()">Limpiar</button>
+          <span id="products-count" style="margin-left:auto;font-size:13px;color:var(--gray-500)"></span>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="skeleton-products">
+          <div class="table-wrapper">
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:28%"></div><div class="skeleton skeleton-cell" style="width:14%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:10%"></div><div class="skeleton skeleton-cell" style="width:10%"></div><div class="skeleton skeleton-cell" style="width:8%"></div></div>
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:6%"></div><div class="skeleton skeleton-cell" style="width:35%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:6%"></div><div class="skeleton skeleton-cell" style="width:10%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:6%"></div></div>
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:9%"></div><div class="skeleton skeleton-cell" style="width:25%"></div><div class="skeleton skeleton-cell" style="width:15%"></div><div class="skeleton skeleton-cell" style="width:7%"></div><div class="skeleton skeleton-cell" style="width:11%"></div><div class="skeleton skeleton-cell" style="width:10%"></div><div class="skeleton skeleton-cell" style="width:7%"></div></div>
+            <div class="skeleton-row" style="opacity:.6"><div class="skeleton skeleton-cell" style="width:7%"></div><div class="skeleton skeleton-cell" style="width:30%"></div><div class="skeleton skeleton-cell" style="width:13%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:10%"></div><div class="skeleton skeleton-cell" style="width:9%"></div><div class="skeleton skeleton-cell" style="width:8%"></div></div>
+            <div class="skeleton-row" style="opacity:.4"><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:27%"></div><div class="skeleton skeleton-cell" style="width:14%"></div><div class="skeleton skeleton-cell" style="width:7%"></div><div class="skeleton skeleton-cell" style="width:11%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:7%"></div></div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div id="table-products" style="display:none">
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nombre / Marca</th>
+                  <th>Categoría</th>
+                  <th>Stock</th>
+                  <th>Precio</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-products"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="products-count-foot"></span>
+            <div class="pagination-btns">
+              <button>‹</button>
+              <button class="active">1</button>
+              <button>2</button>
+              <button>›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────── PRODUCT FORM ─────── -->
+      <section id="section-product-form" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 id="product-form-title">Nuevo Producto</h1>
+            <div class="breadcrumb">
+              <a onclick="navigateTo('products')" style="cursor:pointer">Productos</a>
+              <span>›</span>
+              <span id="product-form-breadcrumb">Nuevo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-grid">
+            <!-- SKU -->
+            <div class="form-group">
+              <label class="form-label" for="pf-sku">SKU <span class="required">*</span></label>
+              <input class="form-control" id="pf-sku" type="text" placeholder="Ej. FRE-001">
+              <span class="form-error" id="pf-sku-error" style="display:none"></span>
+            </div>
+            <!-- Name -->
+            <div class="form-group">
+              <label class="form-label" for="pf-name">Nombre del producto <span class="required">*</span></label>
+              <input class="form-control" id="pf-name" type="text" placeholder="Ej. Pastillas de Freno Delantera">
+              <span class="form-error" id="pf-name-error" style="display:none"></span>
+            </div>
+            <!-- Category -->
+            <div class="form-group">
+              <label class="form-label" for="pf-category">Categoría <span class="required">*</span></label>
+              <select class="form-control" id="pf-category">
+                <option value="">Seleccionar categoría...</option>
+              </select>
+              <span class="form-error" id="pf-category-error" style="display:none"></span>
+            </div>
+            <!-- Brand -->
+            <div class="form-group">
+              <label class="form-label" for="pf-brand">Marca <span class="required">*</span></label>
+              <input class="form-control" id="pf-brand" type="text" placeholder="Ej. Brembo">
+              <span class="form-error" id="pf-brand-error" style="display:none"></span>
+            </div>
+            <!-- Compatible models -->
+            <div class="form-group full">
+              <label class="form-label">Modelos compatibles</label>
+              <select class="form-control" id="pf-models-select" style="max-width:320px">
+                <option value="">Añadir modelo...</option>
+              </select>
+              <div class="tags-container" id="pf-models-tags" style="margin-top:8px"></div>
+              <span class="form-hint">Selecciona los modelos de vehículo compatibles con este repuesto</span>
+            </div>
+            <!-- Price -->
+            <div class="form-group">
+              <label class="form-label" for="pf-price">Precio de venta (S/) <span class="required">*</span></label>
+              <input class="form-control" id="pf-price" type="number" step="0.01" min="0" placeholder="0.00">
+              <span class="form-error" id="pf-price-error" style="display:none"></span>
+            </div>
+            <!-- Stock atual -->
+            <div class="form-group">
+              <label class="form-label" for="pf-stock">Stock actual <span class="required">*</span></label>
+              <input class="form-control" id="pf-stock" type="number" min="0" placeholder="0">
+              <span class="form-error" id="pf-stock-error" style="display:none"></span>
+            </div>
+            <!-- Min stock -->
+            <div class="form-group">
+              <label class="form-label" for="pf-min-stock">Stock mínimo</label>
+              <input class="form-control" id="pf-min-stock" type="number" min="0" placeholder="5">
+              <span class="form-hint">El sistema alertará cuando el stock baje de este valor</span>
+            </div>
+            <!-- Location -->
+            <div class="form-group">
+              <label class="form-label" for="pf-location">Ubicación en almacén</label>
+              <input class="form-control" id="pf-location" type="text" placeholder="Ej. A-01-01 (Pasillo-Estante-Nivel)">
+            </div>
+            <!-- Supplier -->
+            <div class="form-group">
+              <label class="form-label" for="pf-supplier">Proveedor principal</label>
+              <select class="form-control" id="pf-supplier">
+                <option value="">Seleccionar proveedor...</option>
+              </select>
+            </div>
+            <!-- Image upload -->
+            <div class="form-group full">
+              <label class="form-label">Imagen del producto</label>
+              <div class="upload-zone" onclick="showToast('warning','Carga de imagen','Funcionalidad de subida no disponible en el mockup.')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <div style="font-weight:600;margin-bottom:4px">Haz clic para subir imagen</div>
+                <div style="font-size:12px">PNG, JPG, WEBP — Máx. 2 MB</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" onclick="navigateTo('products')">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveProductForm()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Guardar producto
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────── REQUESTS LIST ─────── -->
+      <section id="section-requests" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1>Solicitudes de Compra</h1>
+            <div class="breadcrumb"><a onclick="navigateTo('dashboard')">Inicio</a><span>›</span><span>Solicitudes</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="navigateTo('new-request')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nueva Solicitud
+          </button>
+        </div>
+
+        <div class="filters-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-requests" placeholder="Buscar por N° o proveedor...">
+          </div>
+          <select class="filter-select" id="filter-status">
+            <option value="">Todos los estados</option>
+            <option value="pending">Pendiente</option>
+            <option value="approved">Aprobado</option>
+            <option value="received">Recibido</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('search-requests').value='';document.getElementById('filter-status').value='';renderRequestTable()">Limpiar</button>
+          <span id="requests-count" style="margin-left:auto;font-size:13px;color:var(--gray-500)"></span>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="skeleton-requests">
+          <div class="table-wrapper">
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:15%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:28%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:12%"></div></div>
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:13%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:30%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:7%"></div><div class="skeleton skeleton-cell" style="width:12%"></div></div>
+            <div class="skeleton-row" style="opacity:.6"><div class="skeleton skeleton-cell" style="width:15%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:25%"></div><div class="skeleton skeleton-cell" style="width:11%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:12%"></div></div>
+            <div class="skeleton-row" style="opacity:.4"><div class="skeleton skeleton-cell" style="width:14%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:27%"></div><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:8%"></div><div class="skeleton skeleton-cell" style="width:12%"></div></div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div id="table-requests" style="display:none">
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>N° Solicitud</th>
+                  <th>Fecha</th>
+                  <th>Proveedor</th>
+                  <th>Estado</th>
+                  <th>Ítems</th>
+                  <th>Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-requests"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="requests-count-foot"></span>
+            <div class="pagination-btns">
+              <button>‹</button>
+              <button class="active">1</button>
+              <button>›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────── NEW REQUEST ─────── -->
+      <section id="section-new-request" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1>Nueva Solicitud de Compra</h1>
+            <div class="breadcrumb"><a onclick="navigateTo('requests')" style="cursor:pointer">Solicitudes</a><span>›</span><span>Nueva Solicitud</span></div>
+          </div>
+        </div>
+
+        <!-- Product Picker -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <div class="card-title">Añadir productos</div>
+          </div>
+          <div style="display:grid;grid-template-columns:3fr 1fr 1fr auto;gap:12px;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Producto <span class="required">*</span></label>
+              <select class="form-control" id="rb-product-select">
+                <option value="">Seleccionar producto...</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Cantidad</label>
+              <input class="form-control" type="number" id="rb-qty" min="1" placeholder="1">
+            </div>
+            <div style="display:grid;gap:8px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px">Proveedor (auto)</label>
+                <input class="form-control" type="text" id="rb-auto-supplier" placeholder="—" readonly style="background:var(--gray-50)">
+              </div>
+            </div>
+            <div style="display:grid;gap:8px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px">Precio base (auto)</label>
+                <input class="form-control" type="text" id="rb-auto-price" placeholder="—" readonly style="background:var(--gray-50)">
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary btn-sm" onclick="addRequestItem()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Añadir a la solicitud
+            </button>
+          </div>
+        </div>
+
+        <!-- Items table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Productos en esta solicitud</div>
+          </div>
+          <div class="table-wrapper" style="box-shadow:none;border:1px solid var(--gray-200)">
+            <table class="table">
+              <thead>
+                <tr><th>Producto</th><th>Proveedor</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th><th></th></tr>
+              </thead>
+              <tbody id="rb-items-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Summary -->
+          <div class="request-summary">
+            <div class="summary-row"><span style="color:var(--gray-500)">Subtotal</span><span id="rb-subtotal">S/ 0.00</span></div>
+            <div class="summary-row"><span style="color:var(--gray-500)">IGV (18%)</span><span id="rb-igv">S/ 0.00</span></div>
+            <div class="summary-row total"><span>TOTAL A PAGAR</span><span style="color:var(--primary);font-size:18px" id="rb-total">S/ 0.00</span></div>
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label" for="rb-notes">Observaciones / Notas del pedido</label>
+            <textarea class="form-control" id="rb-notes" rows="2" placeholder="Indicaciones especiales para el proveedor, urgencia de entrega, etc."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-secondary" onclick="navigateTo('requests')">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveRequest()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/></svg>
+              Guardar solicitud
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────── SUPPLIERS LIST ─────── -->
+      <section id="section-suppliers" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1>Proveedores</h1>
+            <div class="breadcrumb"><a onclick="navigateTo('dashboard')">Inicio</a><span>›</span><span>Proveedores</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="navigateTo('supplier-form',null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nuevo Proveedor
+          </button>
+        </div>
+
+        <div class="filters-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-suppliers" placeholder="Buscar por RUC o nombre...">
+          </div>
+          <span id="suppliers-count" style="margin-left:auto;font-size:13px;color:var(--gray-500)"></span>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="skeleton-suppliers">
+          <div class="table-wrapper">
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:14%"></div><div class="skeleton skeleton-cell" style="width:28%"></div><div class="skeleton skeleton-cell" style="width:16%"></div><div class="skeleton skeleton-cell" style="width:13%"></div><div class="skeleton skeleton-cell" style="width:18%"></div><div class="skeleton skeleton-cell" style="width:8%"></div></div>
+            <div class="skeleton-row"><div class="skeleton skeleton-cell" style="width:12%"></div><div class="skeleton skeleton-cell" style="width:32%"></div><div class="skeleton skeleton-cell" style="width:14%"></div><div class="skeleton skeleton-cell" style="width:13%"></div><div class="skeleton skeleton-cell" style="width:20%"></div><div class="skeleton skeleton-cell" style="width:8%"></div></div>
+            <div class="skeleton-row" style="opacity:.6"><div class="skeleton skeleton-cell" style="width:13%"></div><div class="skeleton skeleton-cell" style="width:25%"></div><div class="skeleton skeleton-cell" style="width:15%"></div><div class="skeleton skeleton-cell" style="width:13%"></div><div class="skeleton skeleton-cell" style="width:18%"></div><div class="skeleton skeleton-cell" style="width:8%"></div></div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div id="table-suppliers" style="display:none">
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr><th>RUC</th><th>Razón Social</th><th>Contacto</th><th>Teléfono</th><th>Email</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="tbody-suppliers"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="suppliers-count-foot"></span>
+            <div class="pagination-btns">
+              <button>‹</button>
+              <button class="active">1</button>
+              <button>›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────── SUPPLIER FORM ─────── -->
+      <section id="section-supplier-form" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 id="supplier-form-title">Nuevo Proveedor</h1>
+            <div class="breadcrumb">
+              <a onclick="navigateTo('suppliers')" style="cursor:pointer">Proveedores</a>
+              <span>›</span>
+              <span id="supplier-form-breadcrumb">Nuevo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-grid">
+            <!-- RUC -->
+            <div class="form-group">
+              <label class="form-label" for="sf-ruc">RUC <span class="required">*</span></label>
+              <input class="form-control" id="sf-ruc" type="text" maxlength="11" placeholder="20501234567">
+              <span class="form-error" id="sf-ruc-error" style="display:none"></span>
+              <span class="form-hint">RUC de 11 dígitos sin espacios</span>
+            </div>
+            <!-- Razón social -->
+            <div class="form-group">
+              <label class="form-label" for="sf-name">Razón Social <span class="required">*</span></label>
+              <input class="form-control" id="sf-name" type="text" placeholder="Ej. AutoPartes Norte S.A.C.">
+              <span class="form-error" id="sf-name-error" style="display:none"></span>
+            </div>
+            <!-- Contact -->
+            <div class="form-group">
+              <label class="form-label" for="sf-contact">Persona de contacto <span class="required">*</span></label>
+              <input class="form-control" id="sf-contact" type="text" placeholder="Nombre completo">
+              <span class="form-error" id="sf-contact-error" style="display:none"></span>
+            </div>
+            <!-- Phone -->
+            <div class="form-group">
+              <label class="form-label" for="sf-phone">Teléfono <span class="required">*</span></label>
+              <input class="form-control" id="sf-phone" type="tel" placeholder="+51 999 000 000">
+              <span class="form-error" id="sf-phone-error" style="display:none"></span>
+            </div>
+            <!-- Email -->
+            <div class="form-group">
+              <label class="form-label" for="sf-email">Correo electrónico <span class="required">*</span></label>
+              <input class="form-control" id="sf-email" type="email" placeholder="ventas@proveedor.com">
+              <span class="form-error" id="sf-email-error" style="display:none"></span>
+            </div>
+            <!-- Address -->
+            <div class="form-group">
+              <label class="form-label" for="sf-address">Dirección</label>
+              <input class="form-control" id="sf-address" type="text" placeholder="Av. Industrial 1234, Lima">
+            </div>
+            <!-- Categories (multi-select tags) -->
+            <div class="form-group full">
+              <label class="form-label">Categorías / Marcas que suministra</label>
+              <select class="form-control" id="sf-categories-select" style="max-width:320px">
+                <option value="">Añadir categoría...</option>
+              </select>
+              <div class="tags-container" id="sf-categories-tags" style="margin-top:8px"></div>
+              <span class="form-hint">Selecciona las categorías de productos que este proveedor puede suministrar</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" onclick="navigateTo('suppliers')">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveSupplierForm()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/></svg>
+              Guardar proveedor
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="footer">
+    AutoRepuestos PRO &mdash; Sistema de Inventario v1.0 &nbsp;·&nbsp; &copy; 2025 &nbsp;·&nbsp; Todos los derechos reservados
+  </footer>
+
+</div><!-- /.app -->
+
+<!-- ═══════════════ SIDE PANEL ═══════════════ -->
+<div class="side-panel-overlay" id="side-panel-overlay" onclick="closeSidePanel()"></div>
+<div class="side-panel" id="side-panel">
+  <div id="side-panel-content"></div>
+</div>
+
+<!-- ═══════════════ DELETE CONFIRM MODAL ═══════════════ -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h2 style="color:var(--danger)">Eliminar producto</h2>
+      <button class="modal-close" onclick="closeModal('delete-modal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:16px;align-items:flex-start">
+        <div style="width:48px;height:48px;background:rgba(239,68,68,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--danger);flex-shrink:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </div>
+        <div>
+          <p style="font-size:15px;font-weight:600;margin-bottom:8px">¿Eliminar "<span id="delete-modal-product-name"></span>"?</p>
+          <p style="font-size:13px;color:var(--gray-500);line-height:1.6">Esta acción no se puede deshacer. El producto será eliminado permanentemente del sistema, incluyendo su historial.</p>
+          <p style="font-size:12px;color:var(--warning);margin-top:8px;font-weight:600">💡 Considera dar de baja el producto en lugar de eliminarlo para mantener el historial.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('delete-modal')">Cancelar</button>
+      <button class="btn btn-danger" id="confirm-delete-btn">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
